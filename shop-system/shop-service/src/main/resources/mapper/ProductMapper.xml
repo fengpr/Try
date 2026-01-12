@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tjetc.dao.ProductMapper">
+    <select id="selectByStockAndStatusAndCreaTime" resultMap="baseMap">
+        select id,
+               product_name,
+               product_type_id,
+               stock,
+               image_path,
+               video_path,
+               `status`,
+               create_time,
+               update_time
+        from shop_product
+        where `status` = #{status}
+          and stock > #{stock}
+          and create_time BETWEEN #{beginCreateTime} and #{endCreateTime}
+        order by id asc
+            limit #{limitIndex}, #{limitNum}
+    </select>
+    <resultMap id="baseMap" type="product">
+        <id column="id" property="id"></id>
+        <result column="product_name" property="productName"></result>
+        <result column="product_type_id" property="productTypeId"></result>
+        <result column="stock" property="stock"></result>
+        <result column="image_path" property="imagePath"></result>
+        <result column="video_path" property="videoPath"></result>
+        <result column="status" property="status"></result>
+        <result column="create_time" property="createTime"></result>
+        <result column="update_time" property="updateTime"></result>
+    </resultMap>
+
+    <update id="updateStatusByIds">
+        UPDATE shop_product
+        set status=#{status},
+            update_time=now()
+        where id in
+        <foreach collection="ids" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+        and status !=#{status}
+    </update>
+</mapper>
